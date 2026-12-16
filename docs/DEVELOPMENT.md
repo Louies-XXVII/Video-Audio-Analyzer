@@ -35,7 +35,7 @@ pwsh -NoProfile -File .\scripts\Test-Source.ps1
 pwsh -NoProfile -File .\scripts\Build-Release.ps1 -RuntimeRoot 'D:\Downloads\解压后的Windows包'
 ```
 
-`-RuntimeRoot` 指向包含 `payload` 的解压目录，脚本仅取其中三个哈希固定的 EXE。其他内容来自源码树。根目录的 README 面向 GitHub，`docs/WINDOWS.md` 对应安装 ZIP 内的 README。打包器按固定清单写入 183 个文件，再生成一份校验清单，输出到 `dist/`。同名文件存在时会停止，避免覆盖。增加发布路径或升级外部程序时，请一并审查并更新构建脚本中的清单指纹、第三方声明和校验值。
+`-RuntimeRoot` 指向包含 `payload` 的解压目录，脚本仅取其中三个哈希固定的 EXE。其他内容来自源码树。根目录的 README 面向 GitHub，`docs/WINDOWS.md` 对应安装 ZIP 内的 README。打包器按固定清单写入 184 个文件，再生成一份校验清单，输出到 `dist/`。同名文件存在时会停止，避免覆盖。增加发布路径或升级外部程序时，请一并审查并更新构建脚本中的清单指纹、第三方声明和校验值。
 
 修改程序后，先在单独目录试装，核对实际媒体调用。发布时附 Windows ZIP、外部校验表和第三方源码材料。请勿提交 `node_modules`、运行时数据、账号信息、模型、测试音频或个人分析结果。
 

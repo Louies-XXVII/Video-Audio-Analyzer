@@ -82,7 +82,7 @@ function Read-PayloadPlan {
             (Get-Sha256 $source) -cne $hash) { throw "安装包文件校验失败 $name" }
         if ($name.StartsWith('payload/', [StringComparison]::Ordinal)) {
             $relative = $name.Substring('payload/'.Length)
-        } elseif ($name -ceq 'README.md' -or $name -ceq 'Uninstall-VideoMCP.ps1') {
+        } elseif ($name -cin @('README.md','LICENSE','Uninstall-VideoMCP.ps1')) {
             $relative = $name
         } else { continue }
         if ($relative -match '(^|/)(node_modules|\.git|\.venv|__pycache__|site-cookies|tunnel-health\.url|local-videos\.json|launcher-settings\.json|engines\.json|\.env)(/|$)|\.(dpapi|lnk|log)$|(^|/)server\.pre-[^/]+\.mjs$') {
@@ -96,7 +96,7 @@ function Read-PayloadPlan {
         'payload/video-extract-mcp-0.16.2/package.json','payload/video-extract-mcp-0.16.2/package-lock.json',
         'payload/video-extract-mcp-0.16.2/dist/media/ffmpeg.js','payload/video-analysis-workflow/SKILL.md',
         'payload/chatgpt-video-mcp/EngineJobHost.cs','Install-OptionalEngines.ps1','Optional-Engines.json',
-        'README.md','Uninstall-VideoMCP.ps1')) {
+        'README.md','LICENSE','THIRD-PARTY.md','payload/THIRD-PARTY.md','Uninstall-VideoMCP.ps1')) {
         if (!$names.Contains($required)) { throw "安装包缺少文件 $required" }
     }
     return @{ files=$files; digest=(Get-Sha256 $manifestPath) }

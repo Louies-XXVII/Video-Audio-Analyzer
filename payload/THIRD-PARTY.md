@@ -1,6 +1,6 @@
 # 第三方组件与许可声明
 
-Video-Audio-Analyzer contributors 感谢下列项目的作者。各组件由原权利人按各自的许可提供。此文件不改变原授权，也不为本项目自主编写的部分指定许可证。
+Video-Audio-Analyzer contributors 感谢下列项目的作者。各组件由原权利人按各自的许可提供。本项目的原创代码按 GNU 通用公共许可证第 3 版（`GPL-3.0-only`）发布。根目录的 `LICENSE` 载有许可全文。各第三方组件的原始许可和版权声明继续有效。
 
 文件路径按 Windows 安装包根目录书写。在安装后的程序目录内查找时去掉开头的 payload/。Git 源码树不包含以下三个可执行文件。
 
@@ -39,7 +39,7 @@ Windows 发行包使用 yt-dlp 2026.11.23 的独立可执行文件，项目以�
 
 同一发行页附有 yt-dlp-2026.11.23.tar.gz，内容与[官方源码包](https://github.com/yt-dlp/yt-dlp/releases/download/2026.11.23/yt-dlp.tar.gz)一致，仅调整文件名。另可查阅[固定版本代码与构建脚本](https://github.com/yt-dlp/yt-dlp/tree/2026.11.23)、[上游构建流程](https://github.com/yt-dlp/yt-dlp/tree/2026.11.23/.github/workflows)、[打包依赖的许可与来源](https://github.com/yt-dlp/yt-dlp/releases/download/2026.11.23/THIRD_PARTY_LICENSES.txt)和[官方校验表](https://github.com/yt-dlp/yt-dlp/releases/download/2026.11.23/SHA2-256SUMS)。单个源码压缩包不含所有上游依赖。
 
-如有来源链接失效或缺失对应源码的情况，请通过本项目 Issues 联系维护者，注明发行标签、文件名和所需组件，避免附带个人媒体或授权信息。
+随包的 `payload/chatgpt-video-mcp/bin/yt-dlp-THIRD-PARTY-LICENSES.txt` 按组件列出了依赖的源码项目、许可证和上游提供源码的联系方式。如需本发行版对应源码、构建材料或某个打包依赖的源文件，请在[本项目 Issues](https://github.com/Louies-XXVII/Video-Audio-Analyzer/issues) 注明发行标签、文件名和组件，避免附带个人媒体或授权信息。
 
 ## 浏览器确认卡片和 Node 依赖
 

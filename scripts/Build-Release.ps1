@@ -37,9 +37,9 @@ function Get-ReleaseDigest([byte[]]$Bytes) {
     finally { $hash.Dispose() }
 }
 
-# 固定原清单的 183 个路径及顺序。EXE 保留整行，其余只取路径，按 LF 连接，无末尾换行。
+# 固定原清单的 184 个路径及顺序。EXE 保留整行，其余只取路径，按 LF 连接，无末尾换行。
 # 在读取任何载荷之前校验指纹，防止同名替换清单项、追加测试、日志或本机配置。
-$pinnedList = '8934f3617c9fc12b3684fd370f351ef98001a4a78638ffd97800c17780fe1936'
+$pinnedList = '8932ad292b1fb4767f72f24edf8465077321e67880fb43f7210221a59ef24f09'
 $manifest = Get-ReleaseFile $repo 'SHA256SUMS.txt'
 $lines = [IO.File]::ReadAllLines($manifest)
 $identity = foreach ($line in $lines) {
@@ -47,7 +47,7 @@ $identity = foreach ($line in $lines) {
     if ($line.EndsWith('.exe')) { $line } else { $line.Substring(66) }
 }
 $fingerprint = Get-ReleaseDigest ([Text.Encoding]::UTF8.GetBytes($identity -join [char]10))
-if ($lines.Count -ne 183 -or $fingerprint -cne $pinnedList) {
+if ($lines.Count -ne 184 -or $fingerprint -cne $pinnedList) {
     throw "发行路径列表或 EXE 校验值发生变化。审查 SHA256SUMS.txt 后再构建。当前指纹 $fingerprint"
 }
 

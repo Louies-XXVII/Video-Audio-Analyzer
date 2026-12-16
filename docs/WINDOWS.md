@@ -1,6 +1,10 @@
 # Video-Audio-Analyzer · Windows x64
 
-预览版 v1.1.0-rc.1，安装器版本 1.1.0，MCP 服务版本 1.12.0。请保留随包的 [第三方组件和许可声明](THIRD-PARTY.md)。
+预览版 v1.1.0-rc.1，安装器版本 1.1.0，MCP 服务版本 1.12.0。请保留随包的 `LICENSE`、`THIRD-PARTY.md` 和组件原始许可文件。
+
+Copyright (C) 2026 Video-Audio-Analyzer contributors
+
+本项目的原创代码按 GNU 通用公共许可证第 3 版（`GPL-3.0-only`）发布。本程序不附带任何担保。许可全文见 `LICENSE`。本版本的[源码与构建脚本](https://github.com/Louies-XXVII/Video-Audio-Analyzer/tree/v1.1.0-rc.1)及[发行附件](https://github.com/Louies-XXVII/Video-Audio-Analyzer/releases/tag/v1.1.0-rc.1)可免费下载。
 
 Windows x64 本地视频与音频分析。桌面监视器可暂存本地媒体、保存网站授权并调整分析预算。MCP 客户端可以调用画面分页、屏幕文字 OCR 归档、转写、声谱图、音乐分析和扒谱工具。
 
@@ -39,7 +43,7 @@ pwsh -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File .\Install-
 | `llmlingua2_small` | LLMLingua-2 文本压缩，推荐的 200M 多语种 BERT 模型，CPU |
 | `llmlingua2_large` | LLMLingua-2 文本压缩，进阶的 560M XLM-RoBERTa 模型，CPU |
 
-可选引擎按 Windows x64 清单安装到各自的 Python 虚拟环境。可用 `-OptionalPython '<Python 3.12 x64 的 python.exe 路径>'` 指定解释器。下载的模型按清单核对 SHA-256，再进行健康检查。缺少适用的解释器、软件包、模型或硬件时，安装结果会列明所跳过的引擎，核心安装仍可使用。两种 LLMLingua-2 模型的项目链接和许可证见 [第三方组件说明](THIRD-PARTY.md)。
+可选引擎按 Windows x64 清单安装到各自的 Python 虚拟环境。可用 `-OptionalPython '<Python 3.12 x64 的 python.exe 路径>'` 指定解释器。下载的模型按清单核对 SHA-256，再进行健康检查。缺少适用的解释器、软件包、模型或硬件时，安装结果会列明所跳过的引擎，核心安装仍可使用。两种 LLMLingua-2 模型的项目链接和许可证见 根目录的 `THIRD-PARTY.md`。
 
 需要生成扒谱 MIDI 时，查看安装结果中的 `dependencies.basicPitch`，按检测结果配置本地 Basic Pitch。安装器探测的解释器可能和运行时不同，请在监视器的「设置 → Python 路径」填写实际安装了 Basic Pitch 的 python.exe 绝对路径，并重启服务。
 

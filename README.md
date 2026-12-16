@@ -2,11 +2,11 @@
 
 在 Windows 上运行的音视频分析 MCP 服务。把视频或音频交给支持 MCP 的客户端后，可以沿着时间轴查看关键帧、读字幕、提取画面文字，或分析声音和音乐。
 
-**Windows x64 · 预览版 v1.1.0-rc.1**　[安装与升级](docs/WINDOWS.md) · [开发与测试](docs/DEVELOPMENT.md) · [第三方声明](THIRD-PARTY.md)
+**Windows x64 · 预览版 v1.1.0-rc.1**　[安装与升级](docs/WINDOWS.md) · [开发与测试](docs/DEVELOPMENT.md) · [GPL-3.0](LICENSE) · [第三方声明](THIRD-PARTY.md)
 
 ## 安装与第一次分析
 
-1. 打开仓库右侧的 **Releases**，下载 `Video-Audio-Analyzer-v1.1.0-rc.1-Windows-x64.zip`。GitHub 自动生成的 `Source code` 压缩包仅用于开发，缺少三个运行程序。
+1. 打开 [Windows 预览版下载页](https://github.com/Louies-XXVII/Video-Audio-Analyzer/releases/tag/v1.1.0-rc.1)，下载 `Video-Audio-Analyzer-v1.1.0-rc.1-Windows-x64.zip`。GitHub 自动生成的 `Source code` 压缩包仅用于开发，缺少三个运行程序。
 2. 准备 PowerShell 7、Node.js x64 22.12 或更高版本（含 npm）、Windows .NET Framework 4.x x64 编译器、同一目录下的 FFmpeg 和 ffprobe。首次安装需要联网获取 npm 依赖。解压到新目录，双击 `Install-VideoMCP.cmd`。
 3. 按安装器输出配置 MCP 客户端。stdio 模式由客户端启动程序。使用 HTTP 时先启动监视器，默认地址为 `http://127.0.0.1:8788/mcp`。配置其中一种就能开始。
 4. 打开「视频分析监视器」，将一段自己有权处理的测试视频拖入「本地音视频」。在客户端尝试下面的请求。
@@ -43,5 +43,9 @@
 
 ## 署名与许可
 
-维护署名为 **Video-Audio-Analyzer contributors**。项目自有代码尚未指定开源许可证。第三方组件保留各自的版权和许可条件，详见[第三方声明、源码入口及许可文本](THIRD-PARTY.md)。
+Copyright (C) 2026 Video-Audio-Analyzer contributors
+
+本项目的原创代码按 GNU 通用公共许可证第 3 版（`GPL-3.0-only`）发布。你可以依照[许可证全文](LICENSE)使用、修改和再分发本项目。项目按现状提供，不附带任何担保。
+
+第三方组件保留各自的版权和许可条件，详见[第三方声明、源码入口及许可文本](THIRD-PARTY.md)。
 
