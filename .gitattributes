@@ -1,0 +1,14 @@
+# The Windows installer validates raw bytes, including line endings.
+* -text
+*.md diff
+*.ps1 diff
+*.mjs diff
+*.js diff
+*.json diff
+*.py diff
+*.cs diff
+*.cmd diff
+*.html diff
+*.css diff
+*.yml diff
+

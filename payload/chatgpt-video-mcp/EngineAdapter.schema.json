@@ -1,0 +1,1697 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Video MCP 1.1 EngineAdapter",
+  "description": "Wire messages and engines.json for 5 pluggable slots (asr, ocr, diarization, audio_separation, compressor). Apply definitions/budgetExtension separately to the hydrated v1.0 budget configuration.",
+  "oneOf": [
+    {
+      "$ref": "#/definitions/request"
+    },
+    {
+      "$ref": "#/definitions/response"
+    },
+    {
+      "$ref": "#/definitions/health"
+    },
+    {
+      "$ref": "#/definitions/engines"
+    }
+  ],
+  "definitions": {
+    "asset": {
+      "type": "object",
+      "properties": {
+        "ref": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,80}$"
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2048
+        },
+        "access": {
+          "enum": [
+            "read",
+            "write"
+          ]
+        }
+      },
+      "required": [
+        "ref",
+        "path",
+        "access"
+      ],
+      "additionalProperties": false
+    },
+    "range": {
+      "type": "object",
+      "properties": {
+        "startMs": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "endMs": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "startMs",
+        "endMs"
+      ],
+      "additionalProperties": false
+    },
+    "frame": {
+      "type": "object",
+      "properties": {
+        "frameId": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,80}$"
+        },
+        "imageRef": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,80}$"
+        },
+        "ptsMs": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "frameId",
+        "imageRef",
+        "ptsMs"
+      ],
+      "additionalProperties": false
+    },
+    "input_asr": {
+      "type": "object",
+      "properties": {
+        "audioRef": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,80}$"
+        },
+        "range": {
+          "$ref": "#/definitions/range"
+        },
+        "lang": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 35
+        }
+      },
+      "required": [
+        "audioRef",
+        "range",
+        "lang"
+      ],
+      "additionalProperties": false
+    },
+    "input_ocr": {
+      "type": "object",
+      "properties": {
+        "frames": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/frame"
+          },
+          "minItems": 1,
+          "maxItems": 64
+        },
+        "lang": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 35
+        }
+      },
+      "required": [
+        "frames",
+        "lang"
+      ],
+      "additionalProperties": false
+    },
+    "input_diarization": {
+      "type": "object",
+      "properties": {
+        "audioRef": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,80}$"
+        },
+        "speech": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "segmentId": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_-]{1,80}$"
+              },
+              "startMs": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "endMs": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "segmentId",
+              "startMs",
+              "endMs"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 1,
+          "maxItems": 10000
+        }
+      },
+      "required": [
+        "audioRef",
+        "speech"
+      ],
+      "additionalProperties": false
+    },
+    "input_audio_separation": {
+      "type": "object",
+      "properties": {
+        "audioRef": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,80}$"
+        },
+        "range": {
+          "$ref": "#/definitions/range"
+        },
+        "stems": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "role": {
+                "enum": [
+                  "vocals",
+                  "instrumental"
+                ]
+              },
+              "outputRef": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_-]{1,80}$"
+              }
+            },
+            "required": [
+              "role",
+              "outputRef"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 1,
+          "maxItems": 2
+        }
+      },
+      "required": [
+        "audioRef",
+        "range",
+        "stems"
+      ],
+      "additionalProperties": false
+    },
+    "compressor_segment": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,80}$"
+        },
+        "startMs": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "endMs": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "speaker": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "source": {
+          "enum": [
+            "asr",
+            "subtitle",
+            "ocr"
+          ]
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32768,
+          "pattern": "\\S"
+        }
+      },
+      "required": [
+        "id",
+        "startMs",
+        "endMs",
+        "text"
+      ],
+      "additionalProperties": false
+    },
+    "input_compressor": {
+      "type": "object",
+      "properties": {
+        "textType": {
+          "enum": [
+            "transcript",
+            "ocr"
+          ]
+        },
+        "targetTokens": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2000000,
+          "description": "Positive sub-batch allowance in host accounting units. The host skips the call for zero budget, empty input, or an unaffordable envelope."
+        },
+        "forceTokens": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "minItems": 0,
+          "maxItems": 512
+        },
+        "segments": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/compressor_segment"
+          },
+          "minItems": 1,
+          "maxItems": 20000
+        }
+      },
+      "required": [
+        "textType",
+        "targetTokens",
+        "segments"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "textType": {
+                "const": "ocr"
+              }
+            },
+            "required": [
+              "textType"
+            ]
+          },
+          "then": {
+            "properties": {
+              "segments": {
+                "items": {
+                  "properties": {
+                    "source": {
+                      "const": "ocr"
+                    },
+                    "speaker": false
+                  }
+                }
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "segments": {
+                "items": {
+                  "properties": {
+                    "source": {
+                      "enum": [
+                        "asr",
+                        "subtitle"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "score": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "word": {
+      "type": "object",
+      "properties": {
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32768
+        },
+        "startMs": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "endMs": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "text",
+        "startMs",
+        "endMs"
+      ],
+      "additionalProperties": false
+    },
+    "segment": {
+      "type": "object",
+      "properties": {
+        "segmentId": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,80}$"
+        },
+        "startMs": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "endMs": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32768
+        },
+        "confidence": {
+          "enum": [
+            "normal",
+            "low",
+            "very_low",
+            "unknown"
+          ]
+        },
+        "score": {
+          "$ref": "#/definitions/score"
+        },
+        "words": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/word"
+          },
+          "minItems": 0,
+          "maxItems": 10000
+        }
+      },
+      "required": [
+        "segmentId",
+        "startMs",
+        "endMs",
+        "text",
+        "confidence"
+      ],
+      "additionalProperties": false
+    },
+    "output_asr": {
+      "type": "object",
+      "properties": {
+        "lang": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 35
+        },
+        "segments": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/segment"
+          },
+          "minItems": 0,
+          "maxItems": 10000
+        }
+      },
+      "required": [
+        "lang",
+        "segments"
+      ],
+      "additionalProperties": false
+    },
+    "box": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 4,
+      "items": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1
+      }
+    },
+    "line": {
+      "type": "object",
+      "properties": {
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 8192
+        },
+        "box": {
+          "$ref": "#/definitions/box"
+        },
+        "score": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      },
+      "required": [
+        "text",
+        "box",
+        "score"
+      ],
+      "additionalProperties": false
+    },
+    "output_ocr": {
+      "type": "object",
+      "properties": {
+        "frames": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "frameId": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_-]{1,80}$"
+              },
+              "lines": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/definitions/line"
+                },
+                "minItems": 0,
+                "maxItems": 2048
+              }
+            },
+            "required": [
+              "frameId",
+              "lines"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 1,
+          "maxItems": 64
+        }
+      },
+      "required": [
+        "frames"
+      ],
+      "additionalProperties": false,
+      "description": "Echo every requested frameId exactly once; a processed frame without text has lines=[]. The host compares the frame sets."
+    },
+    "turn": {
+      "type": "object",
+      "properties": {
+        "startMs": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "endMs": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "clusterId": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,80}$"
+        },
+        "score": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      },
+      "required": [
+        "startMs",
+        "endMs",
+        "clusterId"
+      ],
+      "additionalProperties": false
+    },
+    "output_diarization": {
+      "type": "object",
+      "properties": {
+        "turns": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/turn"
+          },
+          "minItems": 0,
+          "maxItems": 10000
+        }
+      },
+      "required": [
+        "turns"
+      ],
+      "additionalProperties": false
+    },
+    "stem": {
+      "type": "object",
+      "properties": {
+        "role": {
+          "enum": [
+            "vocals",
+            "instrumental"
+          ]
+        },
+        "audioRef": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,80}$"
+        },
+        "originMs": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "sampleRate": {
+          "type": "integer",
+          "minimum": 8000,
+          "maximum": 192000
+        },
+        "sampleCount": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "role",
+        "audioRef",
+        "originMs",
+        "sampleRate",
+        "sampleCount"
+      ],
+      "additionalProperties": false
+    },
+    "output_audio_separation": {
+      "type": "object",
+      "properties": {
+        "stems": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/stem"
+          },
+          "minItems": 1,
+          "maxItems": 2
+        }
+      },
+      "required": [
+        "stems"
+      ],
+      "additionalProperties": false
+    },
+    "output_compressor": {
+      "type": "object",
+      "properties": {
+        "segments": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/compressor_segment"
+          },
+          "minItems": 1,
+          "maxItems": 20000,
+          "description": "Ordered subset of input IDs. For each retained ID, timing and optional metadata (including presence) are immutable; compared to the paired request by the host."
+        },
+        "estimatedTokens": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2000000,
+          "description": "Provider diagnostic. Never authorizes publication."
+        },
+        "method": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        }
+      },
+      "required": [
+        "segments",
+        "estimatedTokens",
+        "method"
+      ],
+      "additionalProperties": false,
+      "description": "An ok result contains a readable excerpt. Return skipped/no_data when no complete unit can be proposed. The host validates provenance and measures the actual model-visible payload."
+    },
+    "request": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "version": {
+              "const": "1.1"
+            },
+            "jobId": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,80}$"
+            },
+            "requestId": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,80}$"
+            },
+            "kind": {
+              "const": "request"
+            },
+            "slot": {
+              "const": "asr"
+            },
+            "clock": {
+              "const": "media_ms"
+            },
+            "durationMs": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "deadlineMs": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "assets": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/asset"
+              },
+              "minItems": 1,
+              "maxItems": 128
+            },
+            "input": {
+              "$ref": "#/definitions/input_asr"
+            }
+          },
+          "required": [
+            "version",
+            "jobId",
+            "requestId",
+            "kind",
+            "slot",
+            "clock",
+            "durationMs",
+            "deadlineMs",
+            "assets",
+            "input"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "version": {
+              "const": "1.1"
+            },
+            "jobId": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,80}$"
+            },
+            "requestId": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,80}$"
+            },
+            "kind": {
+              "const": "request"
+            },
+            "slot": {
+              "const": "ocr"
+            },
+            "clock": {
+              "const": "media_ms"
+            },
+            "durationMs": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "deadlineMs": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "assets": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/asset"
+              },
+              "minItems": 1,
+              "maxItems": 128
+            },
+            "input": {
+              "$ref": "#/definitions/input_ocr"
+            }
+          },
+          "required": [
+            "version",
+            "jobId",
+            "requestId",
+            "kind",
+            "slot",
+            "clock",
+            "durationMs",
+            "deadlineMs",
+            "assets",
+            "input"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "version": {
+              "const": "1.1"
+            },
+            "jobId": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,80}$"
+            },
+            "requestId": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,80}$"
+            },
+            "kind": {
+              "const": "request"
+            },
+            "slot": {
+              "const": "diarization"
+            },
+            "clock": {
+              "const": "media_ms"
+            },
+            "durationMs": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "deadlineMs": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "assets": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/asset"
+              },
+              "minItems": 1,
+              "maxItems": 128
+            },
+            "input": {
+              "$ref": "#/definitions/input_diarization"
+            }
+          },
+          "required": [
+            "version",
+            "jobId",
+            "requestId",
+            "kind",
+            "slot",
+            "clock",
+            "durationMs",
+            "deadlineMs",
+            "assets",
+            "input"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "version": {
+              "const": "1.1"
+            },
+            "jobId": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,80}$"
+            },
+            "requestId": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,80}$"
+            },
+            "kind": {
+              "const": "request"
+            },
+            "slot": {
+              "const": "audio_separation"
+            },
+            "clock": {
+              "const": "media_ms"
+            },
+            "durationMs": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "deadlineMs": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "assets": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/asset"
+              },
+              "minItems": 1,
+              "maxItems": 128
+            },
+            "input": {
+              "$ref": "#/definitions/input_audio_separation"
+            }
+          },
+          "required": [
+            "version",
+            "jobId",
+            "requestId",
+            "kind",
+            "slot",
+            "clock",
+            "durationMs",
+            "deadlineMs",
+            "assets",
+            "input"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "version": {
+              "const": "1.1"
+            },
+            "jobId": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,80}$"
+            },
+            "requestId": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,80}$"
+            },
+            "kind": {
+              "const": "request"
+            },
+            "slot": {
+              "const": "compressor"
+            },
+            "clock": {
+              "const": "media_ms"
+            },
+            "durationMs": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "deadlineMs": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "assets": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/asset"
+              },
+              "minItems": 0,
+              "maxItems": 0,
+              "description": "Text-only request. Send an empty array."
+            },
+            "input": {
+              "$ref": "#/definitions/input_compressor"
+            }
+          },
+          "required": [
+            "version",
+            "jobId",
+            "requestId",
+            "kind",
+            "slot",
+            "clock",
+            "durationMs",
+            "deadlineMs",
+            "assets",
+            "input"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "response": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "version": {
+              "const": "1.1"
+            },
+            "jobId": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,80}$"
+            },
+            "requestId": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,80}$"
+            },
+            "kind": {
+              "const": "response"
+            },
+            "slot": {
+              "const": "asr"
+            },
+            "status": {
+              "const": "ok"
+            },
+            "output": {
+              "$ref": "#/definitions/output_asr"
+            }
+          },
+          "required": [
+            "version",
+            "jobId",
+            "requestId",
+            "kind",
+            "slot",
+            "status",
+            "output"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "version": {
+              "const": "1.1"
+            },
+            "jobId": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,80}$"
+            },
+            "requestId": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,80}$"
+            },
+            "kind": {
+              "const": "response"
+            },
+            "slot": {
+              "const": "ocr"
+            },
+            "status": {
+              "const": "ok"
+            },
+            "output": {
+              "$ref": "#/definitions/output_ocr"
+            }
+          },
+          "required": [
+            "version",
+            "jobId",
+            "requestId",
+            "kind",
+            "slot",
+            "status",
+            "output"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "version": {
+              "const": "1.1"
+            },
+            "jobId": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,80}$"
+            },
+            "requestId": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,80}$"
+            },
+            "kind": {
+              "const": "response"
+            },
+            "slot": {
+              "const": "diarization"
+            },
+            "status": {
+              "const": "ok"
+            },
+            "output": {
+              "$ref": "#/definitions/output_diarization"
+            }
+          },
+          "required": [
+            "version",
+            "jobId",
+            "requestId",
+            "kind",
+            "slot",
+            "status",
+            "output"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "version": {
+              "const": "1.1"
+            },
+            "jobId": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,80}$"
+            },
+            "requestId": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,80}$"
+            },
+            "kind": {
+              "const": "response"
+            },
+            "slot": {
+              "const": "audio_separation"
+            },
+            "status": {
+              "const": "ok"
+            },
+            "output": {
+              "$ref": "#/definitions/output_audio_separation"
+            }
+          },
+          "required": [
+            "version",
+            "jobId",
+            "requestId",
+            "kind",
+            "slot",
+            "status",
+            "output"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "version": {
+              "const": "1.1"
+            },
+            "jobId": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,80}$"
+            },
+            "requestId": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,80}$"
+            },
+            "kind": {
+              "const": "response"
+            },
+            "slot": {
+              "const": "compressor"
+            },
+            "status": {
+              "const": "ok"
+            },
+            "output": {
+              "$ref": "#/definitions/output_compressor"
+            }
+          },
+          "required": [
+            "version",
+            "jobId",
+            "requestId",
+            "kind",
+            "slot",
+            "status",
+            "output"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "version": {
+              "const": "1.1"
+            },
+            "jobId": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,80}$"
+            },
+            "requestId": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,80}$"
+            },
+            "kind": {
+              "const": "response"
+            },
+            "slot": {
+              "enum": [
+                "asr",
+                "ocr",
+                "diarization",
+                "audio_separation",
+                "compressor"
+              ]
+            },
+            "status": {
+              "enum": [
+                "skipped",
+                "failed",
+                "cancelled"
+              ]
+            },
+            "reason": {
+              "enum": [
+                "no_data",
+                "unavailable",
+                "timeout",
+                "invalid_output",
+                "cancelled",
+                "capability_mismatch",
+                "engine_error"
+              ]
+            }
+          },
+          "required": [
+            "version",
+            "jobId",
+            "requestId",
+            "kind",
+            "slot",
+            "status",
+            "reason"
+          ],
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "status": {
+                    "const": "cancelled"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "reason": {
+                    "const": "cancelled"
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "reason": {
+                    "not": {
+                      "const": "cancelled"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "reason": {
+                    "const": "no_data"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "status": {
+                    "const": "skipped"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "health": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "health"
+        },
+        "version": {
+          "const": "1.1"
+        },
+        "slots": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "asr",
+              "ocr",
+              "diarization",
+              "audio_separation",
+              "compressor"
+            ]
+          },
+          "uniqueItems": true,
+          "minItems": 1,
+          "maxItems": 5
+        },
+        "ready": {
+          "type": "boolean"
+        },
+        "modelId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "modelRevision": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "supportsCancel": {
+          "type": "boolean",
+          "default": false
+        }
+      },
+      "required": [
+        "kind",
+        "version",
+        "slots",
+        "ready",
+        "modelId",
+        "modelRevision"
+      ],
+      "additionalProperties": false
+    },
+    "provider": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,80}$"
+            },
+            "provider": {
+              "const": "builtin"
+            },
+            "engine": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            }
+          },
+          "required": [
+            "id",
+            "provider",
+            "engine"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,80}$"
+            },
+            "provider": {
+              "const": "managed_venv"
+            },
+            "engine": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            },
+            "manifestId": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,80}$"
+            },
+            "timeoutMs": {
+              "type": "integer",
+              "minimum": 100,
+              "maximum": 3600000
+            }
+          },
+          "required": [
+            "id",
+            "provider",
+            "engine",
+            "manifestId",
+            "timeoutMs"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,80}$"
+            },
+            "provider": {
+              "const": "external_local"
+            },
+            "type": {
+              "const": "http"
+            },
+            "url": {
+              "type": "string",
+              "maxLength": 2048,
+              "pattern": "^http://(127\\.0\\.0\\.1|localhost)(:[1-9][0-9]{0,4})?(/[A-Za-z0-9_./-]*)?$"
+            },
+            "healthUrl": {
+              "type": "string",
+              "maxLength": 2048,
+              "pattern": "^http://(127\\.0\\.0\\.1|localhost)(:[1-9][0-9]{0,4})?(/[A-Za-z0-9_./-]*)?$"
+            },
+            "timeoutMs": {
+              "type": "integer",
+              "minimum": 100,
+              "maximum": 3600000
+            }
+          },
+          "required": [
+            "id",
+            "provider",
+            "type",
+            "url",
+            "healthUrl",
+            "timeoutMs"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,80}$"
+            },
+            "provider": {
+              "const": "external_local"
+            },
+            "type": {
+              "const": "cli"
+            },
+            "executable": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1024
+            },
+            "args": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 2048
+              },
+              "minItems": 1,
+              "maxItems": 64
+            },
+            "result": {
+              "enum": [
+                "stdout",
+                "file"
+              ]
+            },
+            "successCodes": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 255
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            },
+            "timeoutMs": {
+              "type": "integer",
+              "minimum": 100,
+              "maximum": 3600000
+            },
+            "healthArgs": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 64,
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 2048
+              },
+              "default": [
+                "--health"
+              ],
+              "description": "Literal argv for the health probe, without run placeholders. Interpreter-based adapters include their script path. When absent, the host supplies [\"--health\"]."
+            }
+          },
+          "required": [
+            "id",
+            "provider",
+            "type",
+            "executable",
+            "args",
+            "result",
+            "successCodes",
+            "timeoutMs"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "engines": {
+      "type": "object",
+      "properties": {
+        "pins": { "type": "object", "propertyNames": { "enum": ["asr","ocr","compressor","audio_separation","diarization"] }, "additionalProperties": { "type": "string", "pattern": "^[A-Za-z0-9_-]{1,80}$" } },
+        "labels": { "type": "object", "propertyNames": { "pattern": "^[A-Za-z0-9_-]{1,80}$" }, "additionalProperties": { "type": "string", "minLength": 1, "maxLength": 100 } },
+        "version": {
+          "const": "1.1"
+        },
+        "slots": {
+          "type": "object",
+          "properties": {
+            "asr": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/provider"
+              },
+              "minItems": 1,
+              "maxItems": 16,
+              "contains": {
+                "properties": {
+                  "provider": {
+                    "const": "builtin"
+                  }
+                },
+                "required": [
+                  "provider"
+                ]
+              }
+            },
+            "ocr": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/provider"
+              },
+              "minItems": 1,
+              "maxItems": 16,
+              "contains": {
+                "properties": {
+                  "provider": {
+                    "const": "builtin"
+                  }
+                },
+                "required": [
+                  "provider"
+                ]
+              }
+            },
+            "diarization": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/provider"
+              },
+              "minItems": 1,
+              "maxItems": 16,
+              "contains": {
+                "properties": {
+                  "provider": {
+                    "const": "builtin"
+                  }
+                },
+                "required": [
+                  "provider"
+                ]
+              }
+            },
+            "audio_separation": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/provider"
+              },
+              "minItems": 1,
+              "maxItems": 16,
+              "contains": {
+                "properties": {
+                  "provider": {
+                    "const": "builtin"
+                  }
+                },
+                "required": [
+                  "provider"
+                ]
+              }
+            },
+            "compressor": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/provider"
+              },
+              "minItems": 1,
+              "maxItems": 16,
+              "contains": {
+                "properties": {
+                  "provider": {
+                    "const": "builtin"
+                  }
+                },
+                "required": [
+                  "provider"
+                ]
+              }
+            }
+          },
+          "required": [
+            "asr",
+            "ocr",
+            "diarization",
+            "audio_separation",
+            "compressor"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "version",
+        "slots"
+      ],
+      "additionalProperties": false,
+      "description": "Normalized five-slot configuration. Per slot the host checks unique IDs, configured priority and exactly one builtin at the end. Hydrate legacy four-slot configurations before applying this definition."
+    },
+    "budgetExtension": {
+      "type": "object",
+      "description": "Apply separately to the hydrated, merged budget snapshot. The host fills defaults, checks the combined v1.0/v1.1 key allowlist and enforces locked iff min == max, otherwise min < max. A legacy migration may drop maxVisualBytes before validation; a new write that contains it is rejected.",
+      "properties": {
+        "ocrMinTextSharePercent": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 90,
+          "default": 25
+        },
+        "ocrMaxTextSharePercent": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 90,
+          "default": 75
+        },
+        "ocrShareLocked": {
+          "type": "boolean",
+          "default": false
+        },
+        "asrEngine": { "enum": ["auto", "builtin", "faster-whisper", "external_local"] },
+        "textCompressorEngine": {
+          "enum": [
+            "builtin",
+            "auto",
+            "llmlingua2_small",
+            "llmlingua2_large",
+            "external_local"
+          ],
+          "default": "builtin"
+        },
+        "ocrEngine": {
+          "enum": [
+            "auto",
+            "off",
+            "rapidocr",
+            "external_local"
+          ],
+          "default": "auto"
+        },
+        "diarizationEngine": {
+          "enum": [
+            "auto",
+            "off",
+            "sherpa_campplus",
+            "external_local"
+          ],
+          "default": "auto"
+        },
+        "audioSeparationEngine": {
+          "enum": [
+            "auto",
+            "off",
+            "audio_separator",
+            "external_local"
+          ],
+          "default": "auto"
+        },
+        "maxVisualBytes": false
+      },
+      "additionalProperties": true,
+      "required": [
+        "ocrMinTextSharePercent",
+        "ocrMaxTextSharePercent",
+        "ocrShareLocked"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "ocrEngine": {
+                "const": "off"
+              }
+            },
+            "required": [
+              "ocrEngine"
+            ]
+          },
+          "then": {
+            "properties": {
+              "ocrMinTextSharePercent": {
+                "const": 0
+              },
+              "ocrMaxTextSharePercent": {
+                "const": 0
+              },
+              "ocrShareLocked": {
+                "const": true
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

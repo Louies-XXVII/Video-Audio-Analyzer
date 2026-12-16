@@ -1,0 +1,33 @@
+{
+  "manifest_version": 3,
+  "name": "视频分析网站授权",
+  "version": "1.2.0",
+  "description": "在监视器中手动保存后，将所选网站的授权交给本机视频分析监视器。",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEApIUnyPuXKY7MwGJkXGNOmRi9USxedrngZGc2Z3hV/Zj7PWav8G2ND7oKdv2P9Yd7J9vkn655ZZ04XEPWrCHp8KVQBcu4VNYmBhMhbiVFFkD3TMIQt0V4SiXGxjlf02syx83tSmN61wrzZo3Zg0q88hx6RfQKvXoJ2bIhdfu2Ywfmm3TtYFqgpp5kPHVq6ENgOOH+5lhdQguunUOBPDGYcJSKb2BWYQ8nvlqRInYq9wnZ6xHrqQ2LgYAzT9JAe7MuVq/aV8Ny0Fb5AjNQGXRBRylEZDRxeeHkjZmM+u/KtBnUHebRQzTkJhrk7b+Q2+yq4o/vLtwrgwRvcQ3MXYIFSQIDAQAB",
+  "minimum_chrome_version": "121",
+  "incognito": "not_allowed",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "site-authorization@videoanalysis.local",
+      "strict_min_version": "128.0"
+    }
+  },
+  "permissions": ["cookies"],
+  "host_permissions": [
+    "http://127.0.0.1/*",
+    "https://*.youtube.com/*",
+    "https://*.googlevideo.com/*",
+    "https://*.douyin.com/*",
+    "https://*.bilibili.com/*"
+  ],
+  "optional_host_permissions": ["https://*/*"],
+  "background": {
+    "scripts": ["background.js"],
+    "service_worker": "background.js"
+  },
+  "content_scripts": [{
+    "matches": ["http://127.0.0.1/video-analysis-browser-authorization/*"],
+    "js": ["handoff.js"],
+    "run_at": "document_idle"
+  }]
+}

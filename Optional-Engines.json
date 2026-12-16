@@ -1,0 +1,289 @@
+{
+  "format": 1,
+  "platform": "win32",
+  "architecture": "x64",
+  "python": "3.12",
+  "recommended": "llmlingua2_small",
+  "engines": [
+    {
+      "id": "faster-whisper",
+      "label": "faster-whisper（语音转写）",
+      "engine": "faster-whisper",
+      "manifestId": "faster-whisper_native",
+      "device": "cpu",
+      "packages": [
+        "faster-whisper==1.2.1",
+        "ctranslate2==4.9.1"
+      ],
+      "importCheck": "from faster_whisper import WhisperModel; import ctranslate2; assert 'int8' in ctranslate2.get_supported_compute_types('cpu')",
+      "assets": [
+        {
+          "name": "models/large-v3-turbo/config.json",
+          "url": "https://huggingface.co/mobiuslabsgmbh/faster-whisper-large-v3-turbo/resolve/0a363e9161cbc7ed1431c9597a8ceaf0c4f78fcf/config.json",
+          "sha256": "b0253ea6c0d3bea6b1e19e91a02acfd3b53f4467362efcb5a3e6b16c9b3a9b7e"
+        },
+        {
+          "name": "models/large-v3-turbo/model.bin",
+          "url": "https://huggingface.co/mobiuslabsgmbh/faster-whisper-large-v3-turbo/resolve/0a363e9161cbc7ed1431c9597a8ceaf0c4f78fcf/model.bin",
+          "sha256": "e76620f83d5f5b69efd3d87e3dc180c1bd21df9fbebacfd4335e5e1efcc018da",
+          "primary": true
+        },
+        {
+          "name": "models/large-v3-turbo/preprocessor_config.json",
+          "url": "https://huggingface.co/mobiuslabsgmbh/faster-whisper-large-v3-turbo/resolve/0a363e9161cbc7ed1431c9597a8ceaf0c4f78fcf/preprocessor_config.json",
+          "sha256": "7ccc62c6f2765af1f3b46c00c9b5894426835a05021c8b9c01eecb6dfb542711"
+        },
+        {
+          "name": "models/large-v3-turbo/tokenizer.json",
+          "url": "https://huggingface.co/mobiuslabsgmbh/faster-whisper-large-v3-turbo/resolve/0a363e9161cbc7ed1431c9597a8ceaf0c4f78fcf/tokenizer.json",
+          "sha256": "297b13372ac43916285644fb9687add3cc62ee2a1adb60da3dc25cc94c1871fd"
+        },
+        {
+          "name": "models/large-v3-turbo/vocabulary.json",
+          "url": "https://huggingface.co/mobiuslabsgmbh/faster-whisper-large-v3-turbo/resolve/0a363e9161cbc7ed1431c9597a8ceaf0c4f78fcf/vocabulary.json",
+          "sha256": "c69260f2ab26d659b7c398f9a2b2b48ed0df16c3b47d7326782fd9cba71690c1"
+        }
+      ]
+    },
+    {
+      "id": "rapidocr",
+      "label": "RapidOCR（画面文字）",
+      "engine": "rapidocr-onnxruntime",
+      "manifestId": "rapidocr-onnxruntime_win_x64_cpu",
+      "device": "cpu",
+      "packages": [
+        "rapidocr-onnxruntime==1.4.4"
+      ],
+      "importCheck": "import PIL,onnxruntime,rapidocr_onnxruntime",
+      "worker": "rapidocr-worker.py",
+      "healthArgs": [
+        "--det-model",
+        "file:models/ch_PP-OCRv4_det_infer.onnx",
+        "--cls-model",
+        "file:models/ch_ppocr_mobile_v2.0_cls_infer.onnx",
+        "--rec-model",
+        "file:models/ch_PP-OCRv4_rec_infer.onnx"
+      ],
+      "assets": [
+        {
+          "name": "models/ch_PP-OCRv4_det_infer.onnx",
+          "wheelModel": "ch_PP-OCRv4_det_infer.onnx",
+          "sha256": "d2a7720d45a54257208b1e13e36a8479894cb74155a5efe29462512d42f49da9",
+          "role": "det",
+          "primary": true
+        },
+        {
+          "name": "models/ch_ppocr_mobile_v2.0_cls_infer.onnx",
+          "wheelModel": "ch_ppocr_mobile_v2.0_cls_infer.onnx",
+          "sha256": "e47acedf663230f8863ff1ab0e64dd2d82b838fceb5957146dab185a89d6215c",
+          "role": "cls",
+          "primary": true
+        },
+        {
+          "name": "models/ch_PP-OCRv4_rec_infer.onnx",
+          "wheelModel": "ch_PP-OCRv4_rec_infer.onnx",
+          "sha256": "48fc40f24f6d2a207a2b1091d3437eb3cc3eb6b676dc3ef9c37384005483683b",
+          "role": "rec",
+          "primary": true
+        }
+      ]
+    },
+    {
+      "id": "sherpa_campplus",
+      "label": "sherpa-onnx CAM++（说话人分离）",
+      "engine": "sherpa-campplus",
+      "manifestId": "sherpa-campplus_win_x64_cpu",
+      "device": "cpu",
+      "packages": [
+        "sherpa-onnx==2.0.3",
+        "numpy==2.5.2"
+      ],
+      "importCheck": "import sherpa_onnx,numpy",
+      "worker": "sherpa-diarize-worker.py",
+      "healthArgs": [
+        "--model",
+        "file:models/3dspeaker_speech_campplus_sv_zh_en_16k-common_advanced.onnx"
+      ],
+      "assets": [
+        {
+          "name": "models/3dspeaker_speech_campplus_sv_zh_en_16k-common_advanced.onnx",
+          "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/speaker-recongition-models/3dspeaker_speech_campplus_sv_zh_en_16k-common_advanced.onnx",
+          "sha256": "53cab20ba8f2eb2f6e2d89ecc18e88ef3222169b61b4419cbc13666744a4574b",
+          "primary": true
+        }
+      ]
+    },
+    {
+      "id": "audio_separator",
+      "label": "Audio Separator（伴奏与人声分离，NVIDIA CUDA）",
+      "engine": "audio-separator",
+      "manifestId": "audio-separator_win_x64_cuda",
+      "device": "cuda",
+      "torch": "torch==2.11.0",
+      "packages": [
+        "audio-separator[gpu]==0.48.0",
+        "onnxruntime-gpu==1.26.0"
+      ],
+      "importCheck": "import torch,onnxruntime,soundfile; from audio_separator.separator import Separator; onnxruntime.preload_dlls(); assert torch.cuda.is_available() and 'CUDAExecutionProvider' in onnxruntime.get_available_providers()",
+      "worker": "audio-separator-worker.py",
+      "healthArgs": [
+        "--model",
+        "file:models/UVR-MDX-NET-Inst_HQ_3.onnx",
+        "--ffmpeg",
+        "ffmpeg:",
+        "--device",
+        "cuda"
+      ],
+      "assets": [
+        {
+          "name": "models/UVR-MDX-NET-Inst_HQ_3.onnx",
+          "url": "https://github.com/TRvlvr/model_repo/releases/download/all_public_uvr_models/UVR-MDX-NET-Inst_HQ_3.onnx",
+          "sha256": "317554b07fe1ea5279a77f2b1520a41ea4b93432560c4ffd08792c30fddf9adc",
+          "primary": true
+        },
+        {
+          "name": "models/download_checks.json",
+          "url": "https://raw.githubusercontent.com/TRvlvr/application_data/3826b05b570dbd4fbedbc807758803b35348ba1b/filelists/download_checks.json",
+          "sha256": "d3622e1fa19c161d3cf704927711b453d593a3f1eb0f2e0838c3136907935151"
+        },
+        {
+          "name": "models/vr_model_data.json",
+          "url": "https://raw.githubusercontent.com/TRvlvr/application_data/3826b05b570dbd4fbedbc807758803b35348ba1b/vr_model_data/model_data_new.json",
+          "sha256": "6a2021b9aa355c10f845b68c73944d47bd9e1fdf37b8a584b14ce8f88b09bb2f"
+        },
+        {
+          "name": "models/mdx_model_data.json",
+          "url": "https://raw.githubusercontent.com/TRvlvr/application_data/3826b05b570dbd4fbedbc807758803b35348ba1b/mdx_model_data/model_data_new.json",
+          "sha256": "1aca8f9bcc57233bc714029663a9ec2345d9c7721f91e5e08f46392a879c6a9a"
+        }
+      ]
+    },
+    {
+      "id": "llmlingua2_small",
+      "label": "LLMLingua-2 200M（文本压缩）",
+      "engine": "llmlingua2-bert-multilingual",
+      "manifestId": "llmlingua2_small_win_x64_cpu",
+      "device": "cpu",
+      "torch": "torch==2.11.0",
+      "packages": [
+        "llmlingua==0.2.2",
+        "transformers==4.57.6",
+        "tiktoken==0.14.0",
+        "safetensors",
+        "sentencepiece"
+      ],
+      "importCheck": "import llmlingua,torch,transformers,tiktoken",
+      "worker": "llmlingua2-worker.py",
+      "healthArgs": [
+        "--model-dir",
+        "file:models",
+        "--tokenizer-cache",
+        "file:cache-tiktoken",
+        "--device",
+        "cpu"
+      ],
+      "tokenizerCache": "cache-tiktoken",
+      "assets": [
+        {
+          "name": "models/config.json",
+          "url": "https://huggingface.co/microsoft/llmlingua-2-bert-base-multilingual-cased-meetingbank/resolve/a98752d6ec26270fd2f9c5bf4c1e0154fb15a9b3/config.json",
+          "sha256": "e6c33ec2f099e659e125efaa8b7bb07a6e65b7d9fc36211c6fa3206e1c399085"
+        },
+        {
+          "name": "models/model.safetensors",
+          "url": "https://huggingface.co/microsoft/llmlingua-2-bert-base-multilingual-cased-meetingbank/resolve/a98752d6ec26270fd2f9c5bf4c1e0154fb15a9b3/model.safetensors",
+          "sha256": "22b9ecde52fec5c97e8c54a293be768727df95a81c6c8dccb03f262a50c58324",
+          "primary": true,
+          "modelId": "microsoft/llmlingua-2-bert-base-multilingual-cased-meetingbank",
+          "revision": "a98752d6ec26270fd2f9c5bf4c1e0154fb15a9b3"
+        },
+        {
+          "name": "models/special_tokens_map.json",
+          "url": "https://huggingface.co/microsoft/llmlingua-2-bert-base-multilingual-cased-meetingbank/resolve/a98752d6ec26270fd2f9c5bf4c1e0154fb15a9b3/special_tokens_map.json",
+          "sha256": "ba395e5a7192060ca30e4072081a7b9961de7aa18552e75f485b9b7bd4e58b80"
+        },
+        {
+          "name": "models/tokenizer.json",
+          "url": "https://huggingface.co/microsoft/llmlingua-2-bert-base-multilingual-cased-meetingbank/resolve/a98752d6ec26270fd2f9c5bf4c1e0154fb15a9b3/tokenizer.json",
+          "sha256": "9cec6768e10dd7be55aa75638de2dd4575160c22bbaa20f4afc295f1c24393c2"
+        },
+        {
+          "name": "models/tokenizer_config.json",
+          "url": "https://huggingface.co/microsoft/llmlingua-2-bert-base-multilingual-cased-meetingbank/resolve/a98752d6ec26270fd2f9c5bf4c1e0154fb15a9b3/tokenizer_config.json",
+          "sha256": "ea78bf85ac42a7dd5d8b8dba1df0a39ba5850268ca89a10072d3401e55fe0666"
+        },
+        {
+          "name": "models/vocab.txt",
+          "url": "https://huggingface.co/microsoft/llmlingua-2-bert-base-multilingual-cased-meetingbank/resolve/a98752d6ec26270fd2f9c5bf4c1e0154fb15a9b3/vocab.txt",
+          "sha256": "fe0fda7c425b48c516fc8f160d594c8022a0808447475c1a7c6d6479763f310c"
+        },
+        {
+          "name": "cache-tiktoken/9b5ad71b2ce5302211f9c61530b329a4922fc6a4",
+          "url": "https://openaipublic.blob.core.windows.net/encodings/cl100k_base.tiktoken",
+          "sha256": "223921b76ee99bde995b7ff738513eef100fb51d18c93597a113bcffe865b2a7"
+        }
+      ]
+    },
+    {
+      "id": "llmlingua2_large",
+      "label": "LLMLingua-2 560M（进阶文本压缩）",
+      "engine": "llmlingua2-xlm-roberta-large",
+      "manifestId": "llmlingua2_large_win_x64",
+      "device": "cpu",
+      "torch": "torch==2.11.0",
+      "packages": [
+        "llmlingua==0.2.2",
+        "transformers==4.57.6",
+        "tiktoken==0.14.0",
+        "safetensors",
+        "sentencepiece"
+      ],
+      "importCheck": "import llmlingua,torch,transformers,tiktoken",
+      "worker": "llmlingua2-worker.py",
+      "healthArgs": [
+        "--model-dir",
+        "file:models",
+        "--tokenizer-cache",
+        "file:cache-tiktoken",
+        "--device",
+        "cpu"
+      ],
+      "tokenizerCache": "cache-tiktoken",
+      "assets": [
+        {
+          "name": "models/config.json",
+          "url": "https://huggingface.co/microsoft/llmlingua-2-xlm-roberta-large-meetingbank/resolve/ebaba9b0e874dadd3003ffcff828e4397e568089/config.json",
+          "sha256": "a3fdcf4e63057797101ecc84412bc654f9adb4e8d4ed3c91c5afb28eda327706"
+        },
+        {
+          "name": "models/model.safetensors",
+          "url": "https://huggingface.co/microsoft/llmlingua-2-xlm-roberta-large-meetingbank/resolve/ebaba9b0e874dadd3003ffcff828e4397e568089/model.safetensors",
+          "sha256": "a33a153b2493bff6be06af6921e69de9c0d0bb6ff06fe5bbb68670ba8d980ae2",
+          "primary": true,
+          "modelId": "microsoft/llmlingua-2-xlm-roberta-large-meetingbank",
+          "revision": "ebaba9b0e874dadd3003ffcff828e4397e568089"
+        },
+        {
+          "name": "models/special_tokens_map.json",
+          "url": "https://huggingface.co/microsoft/llmlingua-2-xlm-roberta-large-meetingbank/resolve/ebaba9b0e874dadd3003ffcff828e4397e568089/special_tokens_map.json",
+          "sha256": "06e405a36dfe4b9604f484f6a1e619af1a7f7d09e34a8555eb0b77b66318067f"
+        },
+        {
+          "name": "models/tokenizer.json",
+          "url": "https://huggingface.co/microsoft/llmlingua-2-xlm-roberta-large-meetingbank/resolve/ebaba9b0e874dadd3003ffcff828e4397e568089/tokenizer.json",
+          "sha256": "f59925fcb90c92b894cb93e51bb9b4a6105c5c249fe54ce1c704420ac39b81af"
+        },
+        {
+          "name": "models/tokenizer_config.json",
+          "url": "https://huggingface.co/microsoft/llmlingua-2-xlm-roberta-large-meetingbank/resolve/ebaba9b0e874dadd3003ffcff828e4397e568089/tokenizer_config.json",
+          "sha256": "f90024142df07163e5e6c5b9a6ad7c8c68b22a9112af11e3db4559a9ff90f737"
+        },
+        {
+          "name": "cache-tiktoken/9b5ad71b2ce5302211f9c61530b329a4922fc6a4",
+          "url": "https://openaipublic.blob.core.windows.net/encodings/cl100k_base.tiktoken",
+          "sha256": "223921b76ee99bde995b7ff738513eef100fb51d18c93597a113bcffe865b2a7"
+        }
+      ]
+    }
+  ]
+}

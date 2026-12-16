@@ -1,0 +1,114 @@
+{
+  "version": "1.1",
+  "slots": {
+    "asr": [
+      {
+        "id": "own_funasr",
+        "provider": "external_local",
+        "type": "http",
+        "url": "http://127.0.0.1:8188/v1/run",
+        "healthUrl": "http://127.0.0.1:8188/v1/health",
+        "timeoutMs": 90000
+      },
+      {
+        "id": "faster-whisper",
+        "provider": "managed_venv",
+        "engine": "faster-whisper",
+        "manifestId": "faster-whisper_win_x64_cpu",
+        "timeoutMs": 120000
+      },
+      {
+        "id": "core_asr",
+        "provider": "builtin",
+        "engine": "video-extract"
+      }
+    ],
+    "ocr": [
+      {
+        "id": "own_paddle",
+        "provider": "external_local",
+        "type": "cli",
+        "executable": "C:\\LocalOCR\\venv\\Scripts\\python.exe",
+        "args": [
+          "C:\\LocalOCR\\video_adapter.py",
+          "--request",
+          "{input}",
+          "--response",
+          "{output}",
+          "--lang",
+          "{lang}"
+        ],
+        "result": "file",
+        "successCodes": [
+          0
+        ],
+        "timeoutMs": 30000,
+        "healthArgs": [
+          "C:\\LocalOCR\\video_adapter.py",
+          "--health"
+        ]
+      },
+      {
+        "id": "rapidocr-onnxruntime",
+        "provider": "managed_venv",
+        "engine": "rapidocr-onnxruntime",
+        "manifestId": "rapidocr-onnxruntime_win_x64_cpu",
+        "timeoutMs": 30000
+      },
+      {
+        "id": "core_ocr",
+        "provider": "builtin",
+        "engine": "off"
+      }
+    ],
+    "diarization": [
+      {
+        "id": "sherpa-campplus",
+        "provider": "managed_venv",
+        "engine": "sherpa-campplus",
+        "manifestId": "sherpa-campplus_win_x64_cpu",
+        "timeoutMs": 90000
+      },
+      {
+        "id": "core_diarization",
+        "provider": "builtin",
+        "engine": "off"
+      }
+    ],
+    "audio_separation": [
+      {
+        "id": "audio-separator",
+        "provider": "managed_venv",
+        "engine": "audio-separator",
+        "manifestId": "audio-separator_win_x64_cpu",
+        "timeoutMs": 180000
+      },
+      {
+        "id": "core_audio_separation",
+        "provider": "builtin",
+        "engine": "off"
+      }
+    ],
+    "compressor": [
+      {
+        "id": "llmlingua2_large",
+        "provider": "managed_venv",
+        "engine": "llmlingua2-xlm-roberta-large",
+        "manifestId": "llmlingua2_large_win_x64",
+        "timeoutMs": 45000
+      },
+      {
+        "id": "llmlingua2_small",
+        "provider": "managed_venv",
+        "engine": "llmlingua2-bert-multilingual",
+        "manifestId": "llmlingua2_small_win_x64_cpu",
+        "timeoutMs": 45000
+      },
+      {
+        "id": "core_compressor",
+        "provider": "builtin",
+        "engine": "single-path-extractive"
+      }
+    ]
+  }
+}
